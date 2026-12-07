@@ -7,6 +7,7 @@
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, a2m_ variables, KeyVault/Stored/Other authentication,
 #       multi language mails via Graph API or SMTP, log levels)
+# v 2.1 Bugfixes: Get-WmiObject with -ErrorAction Stop
 #
 # Init Release: 06.04.2021
 # Last Update: 07.12.2026
@@ -1028,12 +1029,12 @@ try {
     Write-au2matorLog -Type INFO -Text "Built the following UserString: $($UserString)"
 
     try {
-        $ComputerRessourceID = (Get-WmiObject -Namespace "root\SMS\site_$CMSiteCode" -Class SMS_R_System -ComputerName $SiteServer -Filter "Name like '$c_Client'").ResourceId
+        $ComputerRessourceID = (Get-WmiObject -Namespace "root\SMS\site_$CMSiteCode" -Class SMS_R_System -ComputerName $SiteServer -Filter "Name like '$c_Client'" -ErrorAction Stop).ResourceId # Fix v2.1: -ErrorAction Stop so WMI errors reach the catch block
         Write-au2matorLog -Type INFO -Text "Found Computer ID: $($ComputerRessourceID)"
 
         if ($c_Replace -eq "True") {
             Write-au2matorLog -Type INFO -Text "Replace Switch is true, so delete all Primary Users"
-            [array]$Relations = Get-WmiObject -ComputerName $SiteServer -Namespace "root\SMS\Site_$CMSiteCode" -Query "select * from SMS_UserMachineRelationship WHERE Resourceid = '$ComputerRessourceID' AND IsActive = '1' AND Types = '1'"
+            [array]$Relations = Get-WmiObject -ComputerName $SiteServer -Namespace "root\SMS\Site_$CMSiteCode" -Query "select * from SMS_UserMachineRelationship WHERE Resourceid = '$ComputerRessourceID' AND IsActive = '1' AND Types = '1'" -ErrorAction Stop # Fix v2.1: -ErrorAction Stop so WMI errors reach the catch block
             foreach ($relation in $Relations) {
                 $Relation.psbase.delete()
             }
